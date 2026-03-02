@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>PredictMaint AI — Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#03080f;--surf:#080f1a;--surf2:#0d1623;
+  --border:#0e2040;--glow:#1a6bff;
+  --text:#e8f0ff;--muted:#4a6080;--muted2:#7090b0;
+  --green:#00e676;--red:#ff4444;--yellow:#ffc107;--blue:#1a6bff;
+}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'DM Sans',sans-serif;
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+
+/* Animated grid background */
+.bg-grid{
+  position:fixed;inset:0;z-index:0;
+  background-image:
+    linear-gradient(rgba(26,107,255,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(26,107,255,.04) 1px, transparent 1px);
+  background-size:48px 48px;
+  animation:grid-shift 20s linear infinite;
+}
+@keyframes grid-shift{from{transform:translateY(0)}to{transform:translateY(48px)}}
+
+/* Glowing orbs */
+.orb{position:fixed;border-radius:50%;filter:blur(80px);opacity:.18;pointer-events:none;z-index:0}
+.orb1{width:500px;height:500px;background:#1a6bff;top:-200px;right:-100px;animation:orb-drift 8s ease-in-out infinite}
+.orb2{width:350px;height:350px;background:#00e676;bottom:-150px;left:-100px;animation:orb-drift 11s ease-in-out infinite reverse}
+@keyframes orb-drift{0%,100%{transform:translate(0,0)}50%{transform:translate(30px,20px)}}
+
+.login-wrap{
+  position:relative;z-index:10;
+  width:100%;max-width:420px;padding:20px;
+}
+
+/* Logo area */
+.logo-area{text-align:center;margin-bottom:36px}
+.logo-icon{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:64px;height:64px;border-radius:16px;
+  background:linear-gradient(135deg,#0d2a5e,#1a3a7a);
+  border:1px solid rgba(26,107,255,.4);
+  font-size:28px;margin-bottom:16px;
+  box-shadow:0 0 30px rgba(26,107,255,.2);
+  animation:icon-pulse 3s ease-in-out infinite;
+}
+@keyframes icon-pulse{0%,100%{box-shadow:0 0 30px rgba(26,107,255,.2)}50%{box-shadow:0 0 50px rgba(26,107,255,.4)}}
+.logo-title{font-family:'Space Mono',monospace;font-size:22px;font-weight:700;color:var(--text);letter-spacing:-0.5px}
+.logo-sub{font-size:13px;color:var(--muted2);margin-top:5px}
+
+/* Card */
+.card{
+  background:var(--surf);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:32px;
+  box-shadow:0 24px 60px rgba(0,0,0,.5);
+  backdrop-filter:blur(10px);
+}
+
+.card-title{font-size:16px;font-weight:600;margin-bottom:24px;color:var(--muted2)}
+
+/* Form elements */
+.fg{margin-bottom:18px}
+label{
+  display:block;font-size:11px;font-weight:600;
+  text-transform:uppercase;letter-spacing:.8px;
+  color:var(--muted);margin-bottom:7px;
+}
+.input-wrap{position:relative}
+input{
+  width:100%;background:var(--surf2);
+  border:1px solid var(--border);border-radius:10px;
+  padding:12px 14px;color:var(--text);
+  font-family:'DM Sans',sans-serif;font-size:14px;
+  outline:none;transition:all .2s;
+}
+input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,107,255,.1)}
+input::placeholder{color:var(--muted)}
+.input-icon{
+  position:absolute;right:14px;top:50%;transform:translateY(-50%);
+  color:var(--muted);font-size:15px;cursor:pointer;user-select:none;
+}
+
+/* Login button */
+.btn-login{
+  width:100%;padding:13px;border:none;border-radius:10px;
+  background:linear-gradient(135deg,#1a4bcc,#1a6bff);
+  color:#fff;font-family:'DM Sans',sans-serif;
+  font-size:14px;font-weight:700;cursor:pointer;
+  letter-spacing:.3px;transition:all .2s;
+  position:relative;overflow:hidden;margin-top:8px;
+}
+.btn-login::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.1),transparent);
+  opacity:0;transition:opacity .2s;
+}
+.btn-login:hover::before{opacity:1}
+.btn-login:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(26,107,255,.4)}
+.btn-login:active{transform:translateY(0)}
+.btn-login:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* Error */
+.error-box{
+  background:rgba(255,68,68,.1);border:1px solid rgba(255,68,68,.3);
+  border-radius:8px;padding:10px 14px;
+  font-size:13px;color:#ff8888;
+  margin-bottom:16px;display:none;
+}
+
+/* Demo accounts */
+.demo-section{margin-top:24px;padding-top:20px;border-top:1px solid var(--border)}
+.demo-title{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:12px;font-weight:600}
+.demo-grid{display:flex;flex-direction:column;gap:8px}
+.demo-btn{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 14px;background:var(--surf2);
+  border:1px solid var(--border);border-radius:8px;
+  cursor:pointer;transition:all .15s;
+}
+.demo-btn:hover{border-color:var(--blue);background:rgba(26,107,255,.08)}
+.demo-left{display:flex;align-items:center;gap:10px}
+.demo-icon{font-size:16px}
+.demo-name{font-size:13px;font-weight:600}
+.demo-role{font-size:11px;color:var(--muted)}
+.demo-pw{font-family:'Space Mono',monospace;font-size:11px;color:var(--muted2);background:rgba(255,255,255,.05);padding:3px 8px;border-radius:4px}
+
+/* Status bar */
+.status-bar{
+  display:flex;align-items:center;gap:8px;
+  margin-top:20px;text-align:center;justify-content:center;
+  font-size:11px;color:var(--muted);
+}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<div class="login-wrap">
+  <div class="logo-area">
+    <div class="logo-icon">⚙️</div>
+    <div class="logo-title">PredictMaint AI</div>
+    <div class="logo-sub">Smart Manufacturing Intelligence Platform</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Sign in to your workspace</div>
+    <div class="error-box" id="err"></div>
+
+    <div class="fg">
+      <label>Username</label>
+      <div class="input-wrap">
+        <input type="text" id="uname" placeholder="Enter username" autocomplete="username"/>
+      </div>
+    </div>
+    <div class="fg">
+      <label>Password</label>
+      <div class="input-wrap">
+        <input type="password" id="pw" placeholder="Enter password" autocomplete="current-password" id="pw-input"/>
+        <span class="input-icon" onclick="togglePw()" id="eye-icon">👁</span>
+      </div>
+    </div>
+
+    <button class="btn-login" id="login-btn" onclick="doLogin()">Sign In</button>
+
+    <div class="demo-section">
+      <div class="demo-title">Demo Accounts — Click to Auto-Fill</div>
+      <div class="demo-grid">
+        <div class="demo-btn" onclick="fill('admin','admin123')">
+          <div class="demo-left">
+            <span class="demo-icon">👑</span>
+            <div><div class="demo-name">Admin</div><div class="demo-role">Full access — all features</div></div>
+          </div>
+          <span class="demo-pw">admin123</span>
+        </div>
+        <div class="demo-btn" onclick="fill('technician','tech123')">
+          <div class="demo-left">
+            <span class="demo-icon">🔧</span>
+            <div><div class="demo-name">Technician</div><div class="demo-role">Predict, resolve alerts, log actions</div></div>
+          </div>
+          <span class="demo-pw">tech123</span>
+        </div>
+        <div class="demo-btn" onclick="fill('viewer','viewer123')">
+          <div class="demo-left">
+            <span class="demo-icon">👀</span>
+            <div><div class="demo-name">Viewer</div><div class="demo-role">Read-only access</div></div>
+          </div>
+          <span class="demo-pw">viewer123</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="status-bar">
+    <span class="status-dot"></span>
+    <span>System online · 93.0% accuracy · Temporal validation · No data leakage</span>
+  </div>
+</div>
+
+<script>
+function fill(u, p){
+  document.getElementById('uname').value = u;
+  document.getElementById('pw').value = p;
+  document.getElementById('err').style.display='none';
+}
+
+function togglePw(){
+  const inp = document.getElementById('pw');
+  const icon = document.getElementById('eye-icon');
+  if(inp.type==='password'){inp.type='text';icon.textContent='🙈';}
+  else{inp.type='password';icon.textContent='👁';}
+}
+
+async function doLogin(){
+  const btn = document.getElementById('login-btn');
+  const err = document.getElementById('err');
+  const u = document.getElementById('uname').value.trim();
+  const p = document.getElementById('pw').value;
+  err.style.display='none';
+  if(!u||!p){err.textContent='Please enter username and password.';err.style.display='block';return;}
+  btn.disabled=true;btn.textContent='Signing in...';
+  try{
+    const r = await fetch('/api/auth/login',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({username:u,password:p})
+    });
+    const d = await r.json();
+    if(!r.ok){err.textContent=d.error||'Login failed';err.style.display='block';btn.disabled=false;btn.textContent='Sign In';return;}
+    window.location.href='/';
+  }catch(e){
+    err.textContent='Network error. Is the server running?';err.style.display='block';
+    btn.disabled=false;btn.textContent='Sign In';
+  }
+}
+
+document.addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+</script>
+</body>
+</html>
